@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base/Dino Claim Timers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#070b0c;--bg2:#0c1314;--panel:#101a1b;--panel2:#0a1112;--line:#1c2c2d;--line2:#27403f;--txt:#cfe1de;--dim:#6f8784;--tek:#2de1c2;--tek-d:#15a88f;--warn:#f5a623;--danger:#ff5a4d;--ready:#2de1c2;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--disp:"Chakra Petch",system-ui,sans-serif}
+  *{box-sizing:border-box}html,body{margin:0}
+  body{background:radial-gradient(1200px 600px at 80% -10%,rgba(45,225,194,.06),transparent 60%),var(--bg);color:var(--txt);font-family:var(--mono);font-size:14px;line-height:1.4;min-height:100vh;padding:24px 18px 60px}
+  .wrap{max-width:1100px;margin:0 auto}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+  h1{font-family:var(--disp);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:19px;margin:0}
+  h1 span{color:var(--tek)}
+  .count{font-size:12px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+  .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tool{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line2);background:var(--bg2);color:var(--dim);padding:6px 11px;border-radius:3px;cursor:pointer;font-weight:500;transition:.12s}
+  .tool:hover{color:var(--tek);border-color:var(--tek-d);background:rgba(45,225,194,.08)}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:4px}
+  form#form{padding:16px;margin-bottom:22px}
+  .loc-fields{display:grid;gap:12px;grid-template-columns:repeat(12,1fr);align-items:end}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+  input,select{background:var(--bg2);border:1px solid var(--line2);color:var(--txt);font-family:var(--mono);font-size:14px;padding:9px 10px;border-radius:3px;width:100%;outline:none}
+  input:focus,select:focus{border-color:var(--tek-d);box-shadow:0 0 0 2px rgba(45,225,194,.15)}
+  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
+  .f-map{grid-column:span 4}.f-lat{grid-column:span 4}.f-lon{grid-column:span 4}
+  .tdivider{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:16px 0 10px;border-top:1px solid var(--line);padding-top:14px}
+  .trow-input{display:grid;grid-template-columns:1fr 96px 96px 96px 40px;gap:8px;align-items:end;margin-bottom:8px}
+  .ti-rm{border:1px solid #5a2a26;background:rgba(255,90,77,.08);color:var(--danger);border-radius:3px;cursor:pointer;height:38px;font-size:14px}
+  .ti-rm:hover{background:rgba(255,90,77,.18)}
+  .addrow{margin:4px 0 16px}
+  button.primary{font-family:var(--disp);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;border-radius:3px;border:1px solid var(--tek-d);background:rgba(45,225,194,.1);color:var(--tek);font-weight:600;padding:11px 12px;width:100%;transition:.12s}
+  button.primary:hover{background:rgba(45,225,194,.2)}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .tab{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line2);background:var(--bg2);color:var(--dim);padding:5px 11px;border-radius:99px;cursor:pointer;transition:.12s}
+  .tab:hover{color:var(--txt)}
+  .tab.on{border-color:var(--tek-d);color:var(--tek);background:rgba(45,225,194,.08)}
+  .tab span{opacity:.6}
+
+  .list{display:flex;flex-direction:column;gap:10px}
+  /* location card: MAP at front (left), timers on the right */
+  .loc{display:grid;grid-template-columns:160px 1fr;border:1px solid var(--line);border-left:3px solid var(--line2);border-radius:4px;background:linear-gradient(180deg,var(--panel),var(--panel2));overflow:hidden}
+  .loc.s-ok{border-left-color:var(--tek-d)}
+  .loc.s-warn{border-left-color:var(--warn)}
+  .loc.s-ready{border-left-color:var(--ready)}
+  .loc.looted{opacity:.45;border-left-color:var(--line);filter:grayscale(.4)}
+  .loc-side{padding:12px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:8px;background:rgba(0,0,0,.15)}
+  .loc-map{font-family:var(--disp);font-weight:700;letter-spacing:.05em;font-size:15px;color:var(--txt)}
+  .loc-coord{color:var(--dim);font-size:12px;cursor:pointer}
+  .loc-coord b{color:var(--tek);font-weight:500}.loc-coord:hover{color:var(--txt)}
+  .loc-label{color:var(--txt);font-size:12px}.loc-label.none{display:none}
+  .loc-side-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+
+  .loc-body{display:flex;flex-direction:column}
+  .trow{display:grid;grid-template-columns:1fr 165px auto;align-items:center;gap:14px;padding:10px 14px;border-top:1px solid #0c1414}
+  .trow:first-child{border-top:none}
+  .tname{font-weight:500}
+  .tname small{display:block;color:var(--dim);font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+  .tcell{display:flex;flex-direction:column;align-items:flex-end}
+  .timer{font-size:21px;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .sub{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+  .trow.s-ok .timer{color:var(--txt)}
+  .trow.s-warn .timer{color:var(--warn)}
+  .trow.s-ready{background:rgba(45,225,194,.06)}.trow.s-ready .timer{color:var(--ready)}
+  .trow.looted{opacity:.55}.trow.looted .timer{color:var(--dim);text-decoration:line-through}
+
+  .mini{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:3px;padding:6px 9px;border:1px solid var(--line2);background:var(--bg2);color:var(--dim);transition:.12s}
+  .mini:hover{color:var(--txt);background:#13201f}
+  .mini.tek:hover{color:var(--tek);border-color:var(--tek-d)}
+  .mini.on{border-color:var(--tek-d);background:rgba(45,225,194,.12);color:var(--tek)}
+  .mini.alarm.on{border-color:var(--warn);background:rgba(245,166,35,.12);color:var(--warn)}
+  .mini.del{border-color:#5a2a26;background:rgba(255,90,77,.08);color:var(--danger)}
+  .mini.del:hover{background:rgba(255,90,77,.18)}
+
+  .editor{grid-column:1 / -1;padding:12px 14px;background:var(--bg2);border-top:1px solid var(--line);display:grid;gap:10px;grid-template-columns:repeat(12,1fr);align-items:end}
+  .editor .field{grid-column:span 3}
+  .editor .e-dur{grid-column:span 12;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .editor .e-acts{grid-column:span 12;display:flex;gap:8px}
+  .editor .mini{padding:9px 14px;font-size:11px}
+
+  .empty{padding:34px;text-align:center;color:var(--dim)}
+  .empty b{color:var(--txt);font-family:var(--disp);letter-spacing:.1em;display:block;margin-bottom:6px;text-transform:uppercase}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel);border:1px solid var(--tek-d);color:var(--tek);padding:9px 16px;border-radius:4px;font-size:12px;letter-spacing:.08em;opacity:0;pointer-events:none;transition:.2s;text-transform:uppercase;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:760px){
+    .f-map,.f-lat,.f-lon{grid-column:span 12}
+    .trow-input{grid-template-columns:1fr 1fr 1fr;gap:6px}.trow-input .ti-name-f{grid-column:span 3}.trow-input .ti-rm{grid-column:span 3;height:34px}
+    .loc{grid-template-columns:1fr}
+    .loc-side{border-right:none;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;align-items:center}
+    .loc-side-acts{margin-top:0;margin-left:auto}
+    .trow{grid-template-columns:1fr 1fr;grid-template-areas:"name timer" "acts acts"}
+    .trow .tname{grid-area:name}.trow .tcell{grid-area:timer}.trow .acts{grid-area:acts;justify-content:flex-start}
+    .editor .field{grid-column:span 6}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Base/Dino <span>Claim Timers</span></h1>
+    <div class="bar">
+      <span class="count" id="count"></span>
+      <button type="button" class="tool" id="addmap">+ Map</button>
+      <button type="button" class="tool" id="export">Export</button>
+      <button type="button" class="tool" id="import">Import</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <form class="card" id="form" autocomplete="off">
+    <div class="loc-fields">
+      <div class="field f-map"><label>Map</label><select id="map"></select></div>
+      <div class="field f-lat"><label>Latitude</label><input id="lat" type="number" step="0.1" placeholder="0.0"></div>
+      <div class="field f-lon"><label>Longitude</label><input id="lon" type="number" step="0.1" placeholder="0.0"></div>
+    </div>
+    <div class="tdivider">Timers at this base &mdash; label + days / hours / minutes (same map+coords merge into one base)</div>
+    <div id="timerRows"></div>
+    <button type="button" class="tool addrow" id="addTimerRow">+ Timer</button>
+    <button type="submit" class="primary">Add</button>
+  </form>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="list" id="list"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const MAPS=["Ragnarok","Astraeos","The Island","The Center","Valguero","Extinction","Lost Colony","Aberration","Scorched Earth","Genesis 1","Svartalfheim","Forglar","Atlantis","Club ARK","The Island Reforged","Mythica","ASARIK - Asian Lands","Lost City","Nyrandil","Eden","The Volcano"];
+const ALIASES={"Island":"The Island","Center":"The Center","Genesis":"Genesis 1"};
+const KEY="ark-claim-timers";
+const MAPKEY="ark-claim-maps";
+const $=id=>document.getElementById(id);
+
+const allMaps=()=>[...MAPS,...customMaps];
+function uid(){return Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function aliasMap(m){return ALIASES[m]||m}
+function locKey(map,lat,lon){return aliasMap(map)+"|"+lat+"|"+lon}
+
+let customMaps=loadMaps();
+let locs=load();
+let filter="All";
+let editor=null; // {kind:'loc'|'timer'|'addtimer', locId, timerId}
+
+function fillMapSelect(sel){const cur=sel||$("map").value;$("map").innerHTML=allMaps().map(m=>`<option>${esc(m)}</option>`).join("");if(cur&&allMaps().includes(cur))$("map").value=cur}
+fillMapSelect();
+
+/* ---------- storage + grouping ---------- */
+function newTimer(name,dur,src){src=src||{};return{id:src.id||uid(),name:name||"Claim",dur:dur||0,expiry:src.expiry||(Date.now()+(dur||0)),looted:!!src.looted,alarm:!!src.alarm,fired:!!src.fired}}
+function normLoc(l){return{id:l.id||uid(),map:aliasMap(l.map),lat:l.lat,lon:l.lon,label:l.label||"",
+  timers:(l.timers||[]).map(t=>({id:t.id||uid(),name:t.name||"Claim",dur:t.dur||0,expiry:t.expiry||(Date.now()+(t.dur||0)),looted:!!t.looted,alarm:!!t.alarm,fired:!!t.fired}))}}
+function groupEntries(ents){ // flat entries -> grouped locations by map+coords
+  const byKey=new Map();
+  ents.forEach(e=>{const k=locKey(e.map,e.lat,e.lon);let loc=byKey.get(k);
+    if(!loc){loc={id:uid(),map:aliasMap(e.map),lat:e.lat,lon:e.lon,label:"",timers:[]};byKey.set(k,loc)}
+    loc.timers.push(newTimer(e.label||"Claim",e.dur||0,{id:e.id,expiry:e.expiry,looted:e.looted,alarm:e.alarm,fired:e.fired}))});
+  return[...byKey.values()];
+}
+function load(){let raw;try{raw=JSON.parse(localStorage.getItem(KEY))}catch(e){raw=null}
+  if(!Array.isArray(raw))return[];
+  if(raw.length&&raw[0]&&raw[0].timers)return raw.map(normLoc); // already grouped
+  return groupEntries(raw.map(e=>({...e,map:aliasMap(e.map)}))); // legacy flat in our key -> group
+}
+function loadMaps(){try{return JSON.parse(localStorage.getItem(MAPKEY))||[]}catch(e){return[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(locs))}
+function saveMaps(){localStorage.setItem(MAPKEY,JSON.stringify(customMaps))}
+function ensureMap(m){if(m&&!allMaps().some(x=>x.toLowerCase()===String(m).toLowerCase())){customMaps.push(m);return true}return false}
+function findLocByKey(map,lat,lon){const k=locKey(map,lat,lon);return locs.find(l=>locKey(l.map,l.lat,l.lon)===k)}
+
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),1800)}
+
+/* ---------- time ---------- */
+function toMs(d,h,m){return((((d||0)*24+(h||0))*60+(m||0))*60)*1000}
+function fmt(ms){if(ms<=0)return"READY";let s=Math.floor(ms/1000);const d=Math.floor(s/86400);s-=d*86400;const h=Math.floor(s/3600);s-=h*3600;const m=Math.floor(s/60);s-=m*60;const p=n=>String(n).padStart(2,"0");return(d>0?d+"d ":"")+p(h)+":"+p(m)+":"+p(s)}
+function durStr(ms){if(ms<=0)return"0";let s=Math.round(ms/1000);const d=Math.floor(s/86400);s-=d*86400;const h=Math.floor(s/3600);s-=h*3600;const m=Math.floor(s/60);const o=[];if(d)o.push(d+"d");if(h)o.push(h+"h");if(m)o.push(m+"m");return o.join(" ")||"0"}
+const TZ=Intl.DateTimeFormat().resolvedOptions().timeZone;
+function utcOffset(){const o=-new Date().getTimezoneOffset();const sg=o>=0?"+":"-";return sg+String(Math.floor(Math.abs(o)/60)).padStart(2,"0")+":"+String(Math.abs(o)%60).padStart(2,"0")}
+function localStr(ms){const d=new Date(ms);const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())}
+
+/* ---------- add form ---------- */
+const timerRowsEl=$("timerRows");
+function timerInputRow(label){const div=document.createElement("div");div.className="trow-input";
+  div.innerHTML=`<div class="field ti-name-f"><label>Label</label><input class="ti-name" value="${esc(label||"")}" placeholder="base, dinos, vault…"></div>
+    <div class="field"><label>Days</label><input class="ti-d" type="number" min="0" value="0"></div>
+    <div class="field"><label>Hours</label><input class="ti-h" type="number" min="0" value="0"></div>
+    <div class="field"><label>Minutes</label><input class="ti-m" type="number" min="0" value="0"></div>
+    <button type="button" class="ti-rm" title="Remove">\u2715</button>`;
+  div.querySelector(".ti-rm").onclick=()=>{div.remove();syncRm()};return div}
+function syncRm(){const r=timerRowsEl.querySelectorAll(".trow-input");r.forEach(x=>x.querySelector(".ti-rm").style.visibility=r.length>1?"visible":"hidden")}
+function resetForm(){$("lat").value="";$("lon").value="";timerRowsEl.innerHTML="";timerRowsEl.appendChild(timerInputRow(""));syncRm()}
+$("addTimerRow").onclick=()=>{timerRowsEl.appendChild(timerInputRow(""));syncRm()};
+resetForm();
+
+$("form").addEventListener("submit",e=>{e.preventDefault();
+  const lat=parseFloat($("lat").value),lon=parseFloat($("lon").value);
+  if(Number.isNaN(lat)||Number.isNaN(lon)){toast("Lat / Lon required");return}
+  const map=$("map").value;let loc=findLocByKey(map,lat,lon),merged=!!loc,added=0;
+  if(!loc){loc={id:uid(),map,lat,lon,label:"",timers:[]};locs.push(loc)}
+  timerRowsEl.querySelectorAll(".trow-input").forEach(r=>{
+    const label=r.querySelector(".ti-name").value.trim();
+    const dur=toMs(+r.querySelector(".ti-d").value,+r.querySelector(".ti-h").value,+r.querySelector(".ti-m").value);
+    loc.timers.push(newTimer(label||"Claim",dur));added++});
+  save();resetForm();buildTabs();renderAll();toast(merged?"Added "+added+" timer(s) to existing base":"Base added");
+});
+
+/* ---------- tabs ---------- */
+function buildTabs(){const present=[...new Set(locs.map(l=>l.map))];
+  const ordered=allMaps().filter(m=>present.includes(m));const extra=present.filter(m=>!allMaps().includes(m));
+  const opts=["All",...ordered,...extra];if(!opts.includes(filter))filter="All";
+  $("tabs").innerHTML=opts.map(m=>{const n=m==="All"?locs.length:locs.filter(l=>l.map===m).length;
+    return `<button type="button" class="tab ${m===filter?'on':''}" data-m="${esc(m)}">${esc(m)} ${n?`<span>${n}</span>`:''}</button>`}).join("");
+  $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{filter=b.dataset.m;buildTabs();renderAll()})}
+
+function tStatus(rem,looted){return looted?"looted":rem<=0?"s-ready":rem<3600000?"s-warn":"s-ok"}
+function locMetric(l){const live=l.timers.filter(t=>!t.looted).map(t=>t.expiry-Date.now());return live.length?Math.min(...live):Infinity}
+function locStatus(l){const m=locMetric(l);return m===Infinity?"looted":m<=0?"s-ready":m<3600000?"s-warn":"s-ok"}
+
+/* ---------- render ---------- */
+function renderAll(){const now=Date.now();
+  let view=locs.slice();if(filter!=="All")view=view.filter(l=>l.map===filter);
+  view.sort((a,b)=>locMetric(a)-locMetric(b));
+  const tot=locs.reduce((n,l)=>n+l.timers.length,0);
+  $("count").textContent=locs.length+" base / "+tot+" timer"+(tot===1?"":"s");
+  if(!view.length){$("list").innerHTML=`<div class="card empty"><b>No bases</b>Add a base with coordinates and timers above, or Import a file.</div>`;return}
+
+  $("list").innerHTML=view.map(l=>{
+    const timers=l.timers.slice().sort((a,b)=>(a.looted-b.looted)||((a.expiry-now)-(b.expiry-now)));
+    const allLooted=l.timers.length>0&&l.timers.every(t=>t.looted);
+    const body=timers.map(t=>{const rem=t.expiry-now;const cls=tStatus(rem,t.looted);
+      let row=`<div class="trow ${t.looted?'looted':cls}" data-tid="${t.id}">
+        <div class="tname">${esc(t.name)}<small>${t.looted?'looted':rem<=0?'available':'set '+durStr(t.dur)}</small></div>
+        <div class="tcell"><span class="timer" data-clock="${t.id}">${fmt(rem)}</span><span class="sub" data-substat="${t.id}">${t.looted?'looted':rem<=0?'available':'remaining'}</span></div>
+        <div class="acts">
+          <button class="mini alarm ${t.alarm?'on':''}" data-alarm="${l.id}|${t.id}" title="${t.alarm?'Alarm armed':'Alarm off'}">${t.alarm?'\u{1F514}':'\u{1F515}'}</button>
+          <button class="mini ${t.looted?'on':''}" data-loot="${l.id}|${t.id}">${t.looted?'Looted':'Loot'}</button>
+          <button class="mini tek" data-edit-t="${l.id}|${t.id}">Edit</button>
+          <button class="mini" data-reset="${l.id}|${t.id}">Reset</button>
+          <button class="mini del" data-delt="${l.id}|${t.id}">\u2715</button>
+        </div></div>`;
+      if(editor&&editor.kind==="timer"&&editor.timerId===t.id)row+=timerEditor(l,t);
+      return row}).join("");
+    const side=`<div class="loc-side">
+        <span class="loc-map">${esc(l.map)}</span>
+        <span class="loc-coord" data-copy="${l.lat}, ${l.lon}" title="Copy">LAT <b>${l.lat}</b>  LON <b>${l.lon}</b></span>
+        <span class="loc-label ${l.label?'':'none'}">${esc(l.label)}</span>
+        <div class="loc-side-acts">
+          <button class="mini tek" data-addt="${l.id}">+ Timer</button>
+          <button class="mini tek" data-edit-l="${l.id}">Edit</button>
+          <button class="mini del" data-dell="${l.id}">Del</button>
+        </div></div>`;
+    let extra="";
+    if(editor&&editor.kind==="loc"&&editor.locId===l.id)extra+=locEditor(l);
+    if(editor&&editor.kind==="addtimer"&&editor.locId===l.id)extra+=addTimerEditor(l);
+    return `<div class="loc ${allLooted?'looted':locStatus(l)}">${side}<div class="loc-body">${body}${extra}</div></div>`;
+  }).join("");
+  bind();
+}
+
+/* ---------- editors ---------- */
+function dhmFields(pfx,ms){let s=Math.max(0,Math.floor(ms/1000));const d=Math.floor(s/86400);s-=d*86400;const h=Math.floor(s/3600);s-=h*3600;const m=Math.floor(s/60);
+  return `<div class="e-dur"><div class="field"><label>Days</label><input id="${pfx}d" type="number" min="0" value="${d}"></div><div class="field"><label>Hours</label><input id="${pfx}h" type="number" min="0" value="${h}"></div><div class="field"><label>Minutes</label><input id="${pfx}m" type="number" min="0" value="${m}"></div></div>`}
+function timerEditor(l,t){return `<div class="editor"><div class="field" style="grid-column:span 12"><label>Timer label</label><input id="et_name" value="${esc(t.name)}"></div>${dhmFields("et_",t.expiry-Date.now())}<div class="e-acts"><button class="mini tek" data-save-t="${l.id}|${t.id}">Save</button><button class="mini" data-cancel>Cancel</button></div></div>`}
+function addTimerEditor(l){return `<div class="editor"><div class="field" style="grid-column:span 12"><label>New timer label</label><input id="at_name" value="dinos"></div>${dhmFields("at_",0)}<div class="e-acts"><button class="mini tek" data-save-at="${l.id}">Add timer</button><button class="mini" data-cancel>Cancel</button></div></div>`}
+function locEditor(l){return `<div class="editor"><div class="field"><label>Map</label><select id="el_map">${allMaps().map(m=>`<option ${m===l.map?'selected':''}>${esc(m)}</option>`).join("")}</select></div><div class="field" style="grid-column:span 6"><label>Base label (optional)</label><input id="el_label" value="${esc(l.label)}"></div><div class="field"><label>Latitude</label><input id="el_lat" type="number" step="0.1" value="${l.lat}"></div><div class="field"><label>Longitude</label><input id="el_lon" type="number" step="0.1" value="${l.lon}"></div><div class="e-acts"><button class="mini tek" data-save-l="${l.id}">Save</button><button class="mini" data-cancel>Cancel</button></div></div>`}
+
+const getLoc=id=>locs.find(l=>l.id===id);
+function getT(lid,tid){const l=getLoc(lid);return l?l.timers.find(t=>t.id===tid):null}
+function findTimer(tid){for(const l of locs)for(const t of l.timers)if(t.id===tid)return t;return null}
+function split(v){return v.split("|")}
+
+function bind(){const L=$("list");
+  L.querySelectorAll("[data-copy]").forEach(c=>c.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(c.dataset.copy);toast("Copied "+c.dataset.copy)});
+  L.querySelectorAll("[data-alarm]").forEach(b=>b.onclick=async()=>{const[lid,tid]=split(b.dataset.alarm);const t=getT(lid,tid);if(!t)return;t.alarm=!t.alarm;if(t.alarm){if(t.expiry-Date.now()>0)t.fired=false;if("Notification"in window&&Notification.permission==="default"){try{await Notification.requestPermission()}catch(_){}}toast("Alarm armed")}else toast("Alarm off");save();renderAll()});
+  L.querySelectorAll("[data-loot]").forEach(b=>b.onclick=()=>{const[lid,tid]=split(b.dataset.loot);const t=getT(lid,tid);if(!t)return;t.looted=!t.looted;save();renderAll();toast(t.looted?"Marked looted":"Unmarked")});
+  L.querySelectorAll("[data-reset]").forEach(b=>b.onclick=()=>{const[lid,tid]=split(b.dataset.reset);const t=getT(lid,tid);if(!t)return;t.expiry=Date.now()+t.dur;t.fired=false;t.looted=false;save();renderAll();toast("Timer reset")});
+  L.querySelectorAll("[data-delt]").forEach(b=>b.onclick=()=>{const[lid,tid]=split(b.dataset.delt);const l=getLoc(lid);if(!l)return;l.timers=l.timers.filter(t=>t.id!==tid);if(!l.timers.length)locs=locs.filter(x=>x.id!==lid);editor=null;save();buildTabs();renderAll()});
+  L.querySelectorAll("[data-dell]").forEach(b=>b.onclick=()=>{locs=locs.filter(l=>l.id!==b.dataset.dell);editor=null;save();buildTabs();renderAll()});
+  L.querySelectorAll("[data-edit-t]").forEach(b=>b.onclick=()=>{const[lid,tid]=split(b.dataset.editT);editor={kind:"timer",locId:lid,timerId:tid};renderAll()});
+  L.querySelectorAll("[data-edit-l]").forEach(b=>b.onclick=()=>{editor={kind:"loc",locId:b.dataset.editL};renderAll()});
+  L.querySelectorAll("[data-addt]").forEach(b=>b.onclick=()=>{editor={kind:"addtimer",locId:b.dataset.addt};renderAll()});
+  L.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>{editor=null;renderAll()});
+  L.querySelectorAll("[data-save-t]").forEach(b=>b.onclick=()=>{const[lid,tid]=split(b.dataset.saveT);const t=getT(lid,tid);if(!t)return;const dur=toMs(+$("et_d").value,+$("et_h").value,+$("et_m").value);t.name=($("et_name").value.trim()||"Claim");t.dur=dur;t.expiry=Date.now()+dur;t.fired=false;editor=null;save();renderAll();toast("Timer updated")});
+  L.querySelectorAll("[data-save-at]").forEach(b=>b.onclick=()=>{const l=getLoc(b.dataset.saveAt);if(!l)return;const dur=toMs(+$("at_d").value,+$("at_h").value,+$("at_m").value);l.timers.push(newTimer($("at_name").value.trim()||"Claim",dur));editor=null;save();renderAll();toast("Timer added")});
+  L.querySelectorAll("[data-save-l]").forEach(b=>b.onclick=()=>{const l=getLoc(b.dataset.saveL);if(!l)return;const lat=parseFloat($("el_lat").value),lon=parseFloat($("el_lon").value);if(Number.isNaN(lat)||Number.isNaN(lon)){toast("Lat / Lon required");return}l.map=$("el_map").value;l.label=$("el_label").value.trim();l.lat=lat;l.lon=lon;editor=null;save();buildTabs();renderAll();toast("Base updated")});
+}
+
+/* ---------- tick + alarms ---------- */
+function fireAlarms(){const now=Date.now();let dirty=false;locs.forEach(l=>l.timers.forEach(t=>{if(t.alarm&&!t.looted&&!t.fired&&t.expiry-now<=0){t.fired=true;dirty=true;alarm(l,t)}}));if(dirty)save()}
+function tickClocks(){const now=Date.now();document.querySelectorAll("[data-clock]").forEach(sp=>{const t=findTimer(sp.dataset.clock);if(!t)return;const rem=t.expiry-now;sp.textContent=fmt(rem);const row=sp.closest(".trow");if(row&&!t.looted){row.classList.remove("s-ok","s-warn","s-ready");row.classList.add(tStatus(rem,false));const sub=row.querySelector("[data-substat]");if(sub)sub.textContent=rem<=0?"available":"remaining"}})}
+function tick(){fireAlarms();if(editor)tickClocks();else renderAll()}
+
+let _ac;
+function beep(){try{_ac=_ac||new(window.AudioContext||window.webkitAudioContext)();if(_ac.state==="suspended")_ac.resume();[0,0.45,0.9].forEach(t=>{const o=_ac.createOscillator(),g=_ac.createGain(),s=_ac.currentTime+t;o.type="square";o.frequency.value=880;g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(0.3,s+0.02);g.gain.exponentialRampToValueAtTime(0.0001,s+0.3);o.connect(g).connect(_ac.destination);o.start(s);o.stop(s+0.32)})}catch(_){}}
+function alarm(l,t){beep();const name=t.name+" — "+l.map+(l.label?" / "+l.label:"")+" ("+l.lat+", "+l.lon+")";toast("\u{1F514} READY: "+t.name+" @ "+l.map);document.title="\u{1F514} READY — Claim Timers";if("Notification"in window&&Notification.permission==="granted"){try{new Notification("Claim timer ready",{body:name})}catch(_){}}}
+
+/* ---------- toolbar ---------- */
+$("addmap").onclick=()=>{const name=(prompt("New map name:")||"").trim();if(!name)return;if(allMaps().some(m=>m.toLowerCase()===name.toLowerCase())){toast("Map already exists");return}customMaps.push(name);saveMaps();fillMapSelect(name);buildTabs();toast("Added map: "+name)};
+
+$("export").onclick=()=>{const now=Date.now();
+  const data={application:"Base/Dino Claim Timers",formatVersion:5,exportedAt:new Date(now).toISOString(),exportedAtLocal:localStr(now),timeZone:TZ,utcOffset:utcOffset(),
+    customMaps:customMaps,baseCount:locs.length,timerCount:locs.reduce((n,l)=>n+l.timers.length,0),
+    bases:locs.map(l=>({map:l.map,label:l.label,coordinates:{lat:l.lat,lon:l.lon},
+      timers:l.timers.map(t=>{const rem=t.expiry-now;return{label:t.name,durationMs:t.dur,duration:durStr(t.dur),expiresAt:new Date(t.expiry).toISOString(),expiresAtLocal:localStr(t.expiry),remaining:rem<=0?"READY":durStr(rem),looted:t.looted,alarm:t.alarm}})}))};
+  data._restore={maps:customMaps,locations:locs};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="claim-timers-"+localStr(now).replace(/[: ]/g,"-")+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Exported "+data.timerCount+" timers")};
+
+$("import").onclick=()=>$("file").click();
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const data=JSON.parse(r.result);let inMaps=[],inLocs=[],flat=[];
+    if(data._restore){inMaps=data._restore.maps||[];inLocs=(data._restore.locations||[]).map(normLoc)}
+    else if(data.bases||data.locations){inMaps=data.customMaps||[];                  /* readable grouped export */
+      (data.bases||data.locations).forEach(b=>{const lat=b.coordinates?b.coordinates.lat:b.lat,lon=b.coordinates?b.coordinates.lon:b.lon;
+        (b.timers||[]).forEach(t=>flat.push({map:b.map,label:t.label||t.name||"Claim",lat,lon,dur:t.durationMs||t.dur||0,expiry:t.expiresAt?Date.parse(t.expiresAt):(t.expiry||Date.now()),looted:!!t.looted,alarm:!!t.alarm}))})}
+    else if(data.entries){inMaps=data.maps||[];flat=data.entries}                      /* v1 {maps,entries} */
+    else if(data.timers){inMaps=data.customMaps||[];                                   /* v4 flat */
+      flat=data.timers.map(t=>({map:t.map,label:t.label,lat:t.coordinates?t.coordinates.lat:t.lat,lon:t.coordinates?t.coordinates.lon:t.lon,dur:t.durationMs||0,expiry:t.expiresAt?Date.parse(t.expiresAt):Date.now(),looted:!!t.looted,alarm:!!t.alarm}))}
+    else if(Array.isArray(data)){flat=data}                                            /* bare array of flat entries */
+    let mA=0,lA=0,tA=0;
+    inMaps.forEach(m=>{if(ensureMap(aliasMap(m)))mA++});
+    const ids=new Set();locs.forEach(l=>l.timers.forEach(t=>ids.add(t.id)));
+    // merge grouped locations by key
+    inLocs.forEach(nl=>{ensureMap(nl.map);let tgt=findLocByKey(nl.map,nl.lat,nl.lon);
+      if(!tgt){tgt={id:uid(),map:aliasMap(nl.map),lat:nl.lat,lon:nl.lon,label:nl.label||"",timers:[]};locs.push(tgt);lA++}
+      else if(!tgt.label&&nl.label)tgt.label=nl.label;
+      nl.timers.forEach(t=>{if(!t.id||ids.has(t.id))t.id=uid();ids.add(t.id);tgt.timers.push(t);tA++})});
+    // merge flat entries by key
+    flat.forEach(e=>{const map=aliasMap(e.map);ensureMap(map);let tgt=findLocByKey(map,e.lat,e.lon);
+      if(!tgt){tgt={id:uid(),map,lat:e.lat,lon:e.lon,label:"",timers:[]};locs.push(tgt);lA++}
+      const t=newTimer(e.label||"Claim",e.dur||0,{id:e.id,expiry:e.expiry,looted:e.looted,alarm:e.alarm,fired:e.fired});
+      if(!t.id||ids.has(t.id))t.id=uid();ids.add(t.id);tgt.timers.push(t);tA++});
+    saveMaps();save();fillMapSelect();buildTabs();renderAll();toast("Imported "+tA+" timers"+(mA?", "+mA+" maps":""))}
+    catch(err){toast("Import failed: bad file")}$("file").value=""};
+  r.readAsText(f)};
+
+/* ---------- boot ---------- */
+buildTabs();renderAll();setInterval(tick,1000);
+</script>
+</body>
+</html>
